@@ -1,5 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
+
+const toRotate = [
+  "Full Stack Developer",
+  "React Enthusiast",
+  "Problem Solver",
+];
+const period = 2000;
 
 const Hero = () => {
   const [text, setText] = useState("");
@@ -7,25 +14,10 @@ const Hero = () => {
   const [loopNum, setLoopNum] = useState(0);
   const [typingSpeed, setTypingSpeed] = useState(150);
 
-  const toRotate = [
-    "Full Stack Developer",
-    "React Enthusiast",
-    "Problem Solver",
-  ];
-  const period = 2000;
-
-  useEffect(() => {
-    const ticker = setInterval(() => {
-      tick();
-    }, typingSpeed);
-
-    return () => clearInterval(ticker);
-  }, [text, isDeleting]);
-
-  const tick = () => {
-    let i = loopNum % toRotate.length;
-    let fullText = toRotate[i];
-    let updatedText = isDeleting
+  const tick = useCallback(() => {
+    const i = loopNum % toRotate.length;
+    const fullText = toRotate[i];
+    const updatedText = isDeleting
       ? fullText.substring(0, text.length - 1)
       : fullText.substring(0, text.length + 1);
 
@@ -43,7 +35,15 @@ const Hero = () => {
       setLoopNum(loopNum + 1);
       setTypingSpeed(150);
     }
-  };
+  }, [isDeleting, loopNum, text]);
+
+  useEffect(() => {
+    const ticker = setInterval(() => {
+      tick();
+    }, typingSpeed);
+
+    return () => clearInterval(ticker);
+  }, [tick, typingSpeed]);
 
   return (
     <section

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-declare const gtag: any;
+declare const gtag: (...args: any[]) => void;
 
 interface PerformanceMetrics {
   TTFB?: number;
@@ -8,6 +8,15 @@ interface PerformanceMetrics {
   LCP?: number;
   FID?: number;
   CLS?: number;
+}
+
+interface LayoutShift extends PerformanceEntry {
+  value: number;
+  hadRecentInput: boolean;
+}
+
+interface PerformanceEventTiming extends PerformanceEntry {
+  processingStart: number;
 }
 
 export const PerformanceMonitor = () => {
@@ -18,7 +27,7 @@ export const PerformanceMonitor = () => {
       // Monitor Largest Contentful Paint (LCP)
       const lcpObserver = new PerformanceObserver((list) => {
         const entries = list.getEntries();
-        const lastEntry = entries[entries.length - 1] as any;
+        const lastEntry = entries[entries.length - 1];
         metrics.LCP = lastEntry.startTime;
         console.log("LCP:", lastEntry.startTime, "ms");
       });
@@ -27,7 +36,7 @@ export const PerformanceMonitor = () => {
       // Monitor First Input Delay (FID)
       const fidObserver = new PerformanceObserver((list) => {
         const entries = list.getEntries();
-        const firstInput = entries[0] as any;
+        const firstInput = entries[0] as PerformanceEventTiming;
         metrics.FID = firstInput.processingStart - firstInput.startTime;
         console.log("FID:", metrics.FID, "ms");
       });
@@ -37,8 +46,8 @@ export const PerformanceMonitor = () => {
       let clsValue = 0;
       const clsObserver = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          if (!(entry as any).hadRecentInput) {
-            clsValue += (entry as any).value;
+          if (!(entry as LayoutShift).hadRecentInput) {
+            clsValue += (entry as LayoutShift).value;
           }
         }
         metrics.CLS = clsValue;

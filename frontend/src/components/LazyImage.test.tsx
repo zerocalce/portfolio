@@ -129,8 +129,8 @@ describe("LazyImage Component", () => {
 
   it("handles missing IntersectionObserver gracefully", () => {
     // Temporarily remove IntersectionObserver
-    const originalIO = (globalThis as any).IntersectionObserver;
-    delete (globalThis as any).IntersectionObserver;
+    const originalIO = globalThis.IntersectionObserver;
+    vi.stubGlobal("IntersectionObserver", undefined);
 
     // Should not throw error
     expect(() => {
@@ -140,6 +140,10 @@ describe("LazyImage Component", () => {
     }).not.toThrow();
 
     // Restore IntersectionObserver
-    (globalThis as any).IntersectionObserver = originalIO;
+    if (originalIO) {
+      vi.stubGlobal("IntersectionObserver", originalIO);
+    } else {
+      vi.stubGlobal("IntersectionObserver", undefined);
+    }
   });
 });

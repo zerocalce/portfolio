@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { HTMLAttributes } from "react";
+import type { HTMLAttributes } from "react";
 import Skills from "../components/Skills";
 
 // Mock framer-motion
