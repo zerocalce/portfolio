@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://yourdomain.com/sitemap.xml
+
+# Block admin routes
+Disallow: /admin/
+Disallow: /api/
+
+# Block common development files
+Disallow: /node_modules/
+Disallow: /src/
+Disallow: /dist/
+Disallow: /build/
+
+# Crawl delay for bots
+Crawl-delay: 1
